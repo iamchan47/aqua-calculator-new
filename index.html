@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="en" class="light-theme">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AquaProfit - Water Packaging Business Market Trend & Profitability Tracker</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- SheetJS (Excel Export) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Dashboard Shell -->
+  <div class="dashboard-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">
+          <i class="fa-solid fa-droplet logo-icon"></i>
+          <div>
+            <h2>AquaProfit</h2>
+            <span>1L Water Plant Tracker</span>
+          </div>
+        </div>
+        <button class="sidebar-close-btn" id="sidebar-close-btn" title="Close Menu">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      
+      <nav class="sidebar-nav">
+        <ul>
+          <li class="nav-item active" data-target="section-analytics">
+            <a href="#analytics"><i class="fa-solid fa-chart-line"></i> <span>Overview Dashboard</span></a>
+          </li>
+          <li class="nav-item" data-target="section-cost-calc">
+            <a href="#cost-calc"><i class="fa-solid fa-calculator"></i> <span>Cost Calculator</span></a>
+          </li>
+          <li class="nav-item" data-target="section-market-tracker">
+            <a href="#market-tracker"><i class="fa-solid fa-shop"></i> <span>Competitor Price Tracker</span></a>
+          </li>
+          <li class="nav-item" data-target="section-recommendation">
+            <a href="#recommendation"><i class="fa-solid fa-wand-magic-sparkles"></i> <span>Selling Price Engine</span></a>
+          </li>
+          <li class="nav-item" data-target="section-profitability">
+            <a href="#profitability"><i class="fa-solid fa-scale-balanced"></i> <span>Profitability Calc</span></a>
+          </li>
+          <li class="nav-item" data-target="section-forecast">
+            <a href="#forecast"><i class="fa-solid fa-calendar-days"></i> <span>Profit Forecast</span></a>
+          </li>
+          <li class="nav-item" data-target="section-raw-trends">
+            <a href="#raw-trends"><i class="fa-solid fa-arrow-trend-up"></i> <span>Raw Material Trends</span></a>
+          </li>
+          <li class="nav-item" data-target="section-what-if">
+            <a href="#what-if"><i class="fa-solid fa-sliders"></i> <span>What-If Simulator</span></a>
+          </li>
+          <li class="nav-item" data-target="section-report-center">
+            <a href="#report-center"><i class="fa-solid fa-file-invoice-dollar"></i> <span>Report Center</span></a>
+          </li>
+        </ul>
+      </nav>
+      
+      <div class="sidebar-footer">
+        <div class="data-actions">
+          <button id="btn-backup" class="btn btn-sidebar-outline" title="Download backup file">
+            <i class="fa-solid fa-download"></i> Backup Data
+          </button>
+          <div class="file-upload-wrapper">
+            <button id="btn-restore-trigger" class="btn btn-sidebar-outline" title="Upload backup file">
+              <i class="fa-solid fa-upload"></i> Restore Data
+            </button>
+            <input type="file" id="input-restore" accept=".json" style="display: none;">
+          </div>
+          <button id="btn-reset-db" class="btn btn-sidebar-danger" title="Reset all data to defaults">
+            <i class="fa-solid fa-trash-arrow-up"></i> Reset Factory Data
+          </button>
+        </div>
+        <div class="footer-theme-toggle">
+          <span>Dark Mode</span>
+          <button id="theme-toggle-btn" class="toggle-switch-btn" aria-label="Toggle Dark Mode">
+            <span class="toggle-slider"></span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      
+      <!-- Top Sticky Header -->
+      <header class="top-header">
+        <div class="header-left">
+          <button class="mobile-menu-btn" id="mobile-menu-btn" title="Open Menu">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <h1 id="page-title">Overview Dashboard</h1>
+        </div>
+        <div class="header-right">
+          <div class="quick-stats-bar">
+            <div class="quick-stat-item">
+              <span class="label">Prod. Cost:</span>
+              <span class="value text-primary" id="hdr-cost-per-bottle">₹0.00</span>
+            </div>
+            <div class="quick-stat-item">
+              <span class="label">Dist. Price:</span>
+              <span class="value text-success" id="hdr-selling-price">₹0.00</span>
+            </div>
+            <div class="quick-stat-item">
+              <span class="label">Net Margin:</span>
+              <span class="value text-warning" id="hdr-net-margin">0.0%</span>
+            </div>
+          </div>
+          <div class="header-date" id="current-date-badge">June 2026</div>
+        </div>
+      </header>
+
+      <!-- Dashboard View Containers -->
+      <div class="content-body">
+
+        <!-- 8. ANALYTICS DASHBOARD (Overview) -->
+        <section id="section-analytics" class="dashboard-section active">
+          <!-- KPI Cards Grid -->
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-icon text-primary"><i class="fa-solid fa-bottle-water"></i></div>
+              <div class="kpi-data">
+                <span class="kpi-title">Cost Per Bottle</span>
+                <h3 class="kpi-value" id="kpi-cost-bottle">₹0.00</h3>
+                <span class="kpi-desc">Total production cost</span>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon text-success"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+              <div class="kpi-data">
+                <span class="kpi-title">Selling Price</span>
+                <h3 class="kpi-value" id="kpi-selling-price">₹0.00</h3>
+                <span class="kpi-desc">Distributor rate per bottle</span>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon text-teal"><i class="fa-solid fa-sack-dollar"></i></div>
+              <div class="kpi-data">
+                <span class="kpi-title">Profit Per Bottle</span>
+                <h3 class="kpi-value" id="kpi-profit-bottle">₹0.00</h3>
+                <span class="kpi-desc">Net profit margin per unit</span>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon text-purple"><i class="fa-solid fa-chart-column"></i></div>
+              <div class="kpi-data">
+                <span class="kpi-title">Daily Profit</span>
+                <h3 class="kpi-value" id="kpi-daily-profit">₹0.00</h3>
+                <span class="kpi-desc" id="kpi-daily-sales-qty">Based on 0 sold/day</span>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon text-info"><i class="fa-solid fa-money-bill-trend-up"></i></div>
+              <div class="kpi-data">
+                <span class="kpi-title">Monthly Revenue</span>
+                <h3 class="kpi-value" id="kpi-monthly-revenue">₹0.00</h3>
+                <span class="kpi-desc" id="kpi-monthly-volume">0 bottles/mo</span>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon text-emerald"><i class="fa-solid fa-piggy-bank"></i></div>
+              <div class="kpi-data">
+                <span class="kpi-title">Monthly Profit</span>
+                <h3 class="kpi-value" id="kpi-monthly-profit">₹0.00</h3>
+                <span class="kpi-desc">Gross business earnings</span>
+              </div>
+            </div>
+            <div class="kpi-card kpi-card-highlight">
+              <div class="kpi-icon text-white"><i class="fa-solid fa-calendar-check"></i></div>
+              <div class="kpi-data">
+                <span class="kpi-title text-white-muted">Annual Forecast Profit</span>
+                <h3 class="kpi-value" id="kpi-annual-profit">₹0.00</h3>
+                <span class="kpi-desc text-white-muted">Projected yearly profit</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Main Analytics Layout -->
+          <div class="dashboard-grid">
+            
+            <!-- Revenue & Profit Trend Chart -->
+            <div class="chart-card card-span-2">
+              <div class="chart-card-header">
+                <h3>Revenue, Cost & Profit Forecast (12 Months)</h3>
+                <div class="chart-actions">
+                  <span class="badge badge-success">Interactive Projections</span>
+                </div>
+              </div>
+              <div class="chart-container">
+                <canvas id="chart-analytics-forecast"></canvas>
+              </div>
+            </div>
+
+            <!-- Cost Breakdown & Competitor pricing side-by-side -->
+            <div class="chart-card">
+              <div class="chart-card-header">
+                <h3>Cost Share breakdown</h3>
+              </div>
+              <div class="chart-container">
+                <canvas id="chart-analytics-cost-pie"></canvas>
+              </div>
+            </div>
+
+            <div class="chart-card">
+              <div class="chart-card-header">
+                <h3>Competitor Price Comparison</h3>
+              </div>
+              <div class="chart-container">
+                <canvas id="chart-analytics-competitors"></canvas>
+              </div>
+            </div>
+
+            <!-- Insights panel -->
+            <div class="chart-card card-span-2">
+              <div class="chart-card-header">
+                <h3><i class="fa-solid fa-lightbulb text-warning"></i> Business Intelligence Insights</h3>
+              </div>
+              <div class="insights-container" id="analytics-insights-list">
+                <!-- Populated dynamically via app.js -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+
+        <!-- 1. COST CALCULATOR -->
+        <section id="section-cost-calc" class="dashboard-section">
+          <div class="section-actions-bar">
+            <div class="stats-summary-bubble">
+              Total Production Cost: <strong id="cost-calc-total">₹0.00</strong> per bottle
+            </div>
+            <button id="btn-add-cost" class="btn btn-primary">
+              <i class="fa-solid fa-plus"></i> Add Cost Component
+            </button>
+          </div>
+
+          <div class="dashboard-grid">
+            
+            <!-- Editable Cost Table -->
+            <div class="table-card card-span-2">
+              <div class="table-responsive">
+                <table class="data-table" id="table-costs">
+                  <thead>
+                    <tr>
+                      <th>Cost Component</th>
+                      <th style="width: 120px;">Amount (₹)</th>
+                      <th style="width: 130px;">Unit Type</th>
+                      <th>Notes / Explanation</th>
+                      <th style="width: 110px; text-align: center;">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbody-costs">
+                    <!-- Populated dynamically -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Visual Breakdowns -->
+            <div class="chart-card">
+              <div class="chart-card-header">
+                <h3>Cost Breakdown Pie Chart</h3>
+              </div>
+              <div class="chart-container-dense">
+                <canvas id="chart-cost-pie"></canvas>
+              </div>
+            </div>
+
+            <div class="chart-card">
+              <div class="chart-card-header">
+                <h3>Top 5 Cost Components</h3>
+              </div>
+              <div class="top-costs-list" id="cost-calc-top-five">
+                <!-- Dynamically populated progress bars -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+
+        <!-- 2. MARKET PRICE TRACKER -->
+        <section id="section-market-tracker" class="dashboard-section">
+          <!-- Competitor Quick Stats -->
+          <div class="kpi-grid kpi-grid-dense">
+            <div class="kpi-card min-kpi">
+              <span class="label">Average Market Price</span>
+              <h4 id="market-kpi-avg">₹0.00</h4>
+              <span class="desc">Distributor average</span>
+            </div>
+            <div class="kpi-card min-kpi">
+              <span class="label">Highest Price</span>
+              <h4 id="market-kpi-high">₹0.00</h4>
+              <span class="desc">Bisleri or premium</span>
+            </div>
+            <div class="kpi-card min-kpi">
+              <span class="label">Lowest Price</span>
+              <h4 id="market-kpi-low">₹0.00</h4>
+              <span class="desc">Regional/Aggressive</span>
+            </div>
+            <div class="kpi-card min-kpi">
+              <span class="label">Median Price</span>
+              <h4 id="market-kpi-median">₹0.00</h4>
+              <span class="desc">Wholesale benchmark</span>
+            </div>
+            <div class="kpi-card min-kpi" id="market-kpi-gap-card">
+              <span class="label">Your Price Gap</span>
+              <h4 id="market-kpi-gap">₹0.00</h4>
+              <span class="badge" id="market-position-badge">N/A</span>
+            </div>
+          </div>
+
+          <div class="section-actions-bar" style="margin-top: 20px;">
+            <div class="filter-controls">
+              <label for="competitor-price-type-select">Compare Prices By:</label>
+              <select id="competitor-price-type-select" class="form-control-select">
+                <option value="distributorPrice" selected>Distributor Price</option>
+                <option value="wholesalePrice">Wholesale Price</option>
+                <option value="retailPrice">Retail Price</option>
+                <option value="mrp">MRP</option>
+              </select>
+            </div>
+            <button id="btn-add-competitor" class="btn btn-primary">
+              <i class="fa-solid fa-plus"></i> Add Competitor Brand
+            </button>
+          </div>
+
+          <div class="dashboard-grid">
+            <!-- Competitor List Table -->
+            <div class="table-card card-span-2">
+              <div class="table-responsive">
+                <table class="data-table" id="table-competitors">
+                  <thead>
+                    <tr>
+                      <th>Brand Name</th>
+                      <th style="width: 100px;">Dist. Price (₹)</th>
+                      <th style="width: 100px;">Wholesale (₹)</th>
+                      <th style="width: 100px;">Retail (₹)</th>
+                      <th style="width: 100px;">MRP (₹)</th>
+                      <th style="width: 150px;">Region</th>
+                      <th style="width: 130px;">Survey Date</th>
+                      <th style="width: 80px; text-align: center;">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbody-competitors">
+                    <!-- Populated dynamically -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Comparison Charts -->
+            <div class="chart-card">
+              <div class="chart-card-header">
+                <h3>Competitor Price Stack Comparison</h3>
+              </div>
+              <div class="chart-container">
+                <canvas id="chart-market-comparison"></canvas>
+              </div>
+            </div>
+
+            <div class="chart-card">
+              <div class="chart-card-header">
+                <h3>Market Positioning Trend Chart</h3>
+              </div>
+              <div class="chart-container">
+                <canvas id="chart-market-trend"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+
+        <!-- 3. SELLING PRICE RECOMMENDATION ENGINE -->
+        <section id="section-recommendation" class="dashboard-section">
+          <div class="dashboard-grid">
+            
+            <!-- Recommendation Inputs and Details -->
+            <div class="chart-card">
+              <div class="chart-card-header">
+                <h3>Pricing Parameters</h3>
+              </div>
+              <div class="card-content-body">
+                <div class="form-group-block">
+                  <label for="engine-cost-per-bottle">Production Cost Per Bottle (₹)</label>
+                  <input type="number" id="engine-cost-per-bottle" class="form-control-input" readonly disabled>
+                  <span class="field-hint">Calculated automatically from your Cost Calculator</span>
+                </div>
+                
+                <div class="form-group-block">
+                  <label for="engine-target-margin">Target Profit Margin (%)</label>
+                  <div class="range-container">
+                    <input type="range" id="engine-target-margin" min="5" max="80" value="30" class="form-control-range">
+                    <span class="range-val" id="engine-target-margin-val">30%</span>
+                  </div>
+                </div>
+
+                <div class="form-group-block">
+                  <label for="engine-avg-market-dist">Average Competitor Distributor Price (₹)</label>
+                  <input type="number" id="engine-avg-market-dist" class="form-control-input" readonly disabled>
+                  <span class="field-hint">Calculated automatically from Market Tracker</span>
+                </div>
+
+                <hr class="card-divider">
+
+                <div class="price-competitiveness-meter-box">
+                  <div class="meter-header">
+                    <span>Price Competitiveness Score</span>
+                    <strong id="price-comp-score">85/100</strong>
+                  </div>
+                  <div class="meter-bar-wrapper">
+                    <div class="meter-bar-fill bg-success" id="price-comp-score-fill" style="width: 85%;"></div>
+                  </div>
+                  <span class="meter-desc" id="price-comp-desc">Highly Competitive: Ideal pricing structure.</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Recommended Price Cards -->
+            <div class="chart-card">
+              <div class="chart-card-header">
+                <h3>Recommended Pricing Structure</h3>
+              </div>
+              <div class="recommendation-cards-container">
+                
+                <div class="price-rec-card border-red" id="card-break-even">
+                  <span class="rec-label">Break-Even Price</span>
+                  <h2 class="rec-price" id="rec-price-breakeven">₹0.00</h2>
+                  <span class="rec-status-text text-red">0% Margin (Loss making if discounted)</span>
+                </div>
+
+                <div class="price-rec-card border-yellow" id="card-min-selling">
+                  <span class="rec-label">Minimum Selling Price (15% Margin)</span>
+                  <h2 class="rec-price" id="rec-price-min">₹0.00</h2>
+                  <span class="rec-status-text text-yellow">Low margin retail/wholesale rate</span>
+                </div>
+
+                <div class="price-rec-card border-green active-rec" id="card-recommended">
+                  <span class="rec-label">Recommended Selling Price (Target Margin)</span>
+                  <h2 class="rec-price text-gradient" id="rec-price-recommended">₹0.00</h2>
+                  <span class="rec-status-text text-green" id="rec-price-status-desc">30% Healthy Margin</span>
+                </div>
+
+                <div class="price-rec-card border-blue" id="card-premium">
+                  <span class="rec-label">Premium Selling Price (Target + 15%)</span>
+                  <h2 class="rec-price" id="rec-price-premium">₹0.00</h2>
+                  <span class="rec-status-text text-primary">High brand power positioning</span>
+                </div>
+
+              </div>
+            </div>
+          </div>
+        </section>
+
+
+        <!-- 4. PROFITABILITY CALCULATOR -->
+        <section id="section-profitability" class="dashboard-section">
+          <div class="dashboard-grid">
+            
+            <!-- Pricing Config Inputs -->
+            <div class="chart-card">
+              <div class="chart-card-header">
+                <h3>Actual Pricing Parameters</h3>
+              </div>
+              <div class="card-content-body">
+                <div class="form-group-block">
+                  <label for="prof-cost-per-bottle">Production Cost Per Bottle (₹)</label>
+                  <input type="number" id="prof-cost-per-bottle" class="form-control-input" readonly disabled>
+                </div>
+                
+                <div class="form-group-block">
+                  <label for="prof-dist-price">Your Distributor Selling Price (₹)</label>
+                  <input type="number" id="prof-dist-price" class="form-control-input" min="0" step="0.05" value="9.50">
+                  <span class="field-hint">The rate you sell to distributors</span>
+                </div>
+
+                <div class="form-group-block">
+                  <label for="prof-retail-price">Distributor-to-Retailer Price (₹)</label>
+                  <input type="number" id="prof-retail-price" class="form-control-input" min="0" step="0.05" value="15.00">
+                  <span class="field-hint">The price retailer pays to distributor</span>
+                </div>
+
+                <div class="form-group-block">
+                  <label for="prof-mrp">Maximum Retail Price / MRP (₹)</label>
+                  <input type="number" id="prof-mrp" class="form-control-input" min="0" step="0.05" value="20.00">
+                  <span class="field-hint">Customer buying price</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Profit Metrics & Profitability Meter -->
+            <div class="chart-card">
+              <div class="chart-card-header">
+                <h3>Profitability Analysis</h3>
+              </div>
+              <div class="card-content-body">
+                
+                <div class="profit-kpis-mini">
+                  <div class="profit-kpi-bubble">
+                    <span class="label">Profit per Bottle</span>
+                    <strong class="value text-success" id="prof-out-profit">₹0.00</strong>
+                  </div>
+                  <div class="profit-kpi-bubble">
+                    <span class="label">Net Margin %</span>
+                    <strong class="value text-primary" id="prof-out-margin">0.0%</strong>
+                  </div>
+                </div>
+
+                <hr class="card-divider">
+
+                <h4 style="margin-bottom: 12px; font-weight: 600;">Pricing Stack Distribution (MRP Split)</h4>
+                
+                <div class="price-split-stacked-bar">
+                  <div class="split-segment segment-cost" id="split-seg-cost" style="width: 30%;" title="Production Cost">
+                    <span>₹0.00</span>
+                  </div>
+                  <div class="split-segment segment-profit" id="split-seg-profit" style="width: 20%;" title="Your Profit">
+                    <span>₹0.00</span>
+                  </div>
+                  <div class="split-segment segment-dist" id="split-seg-dist" style="width: 25%;" title="Distributor Margin">
+                    <span>₹0.00</span>
+                  </div>
+                  <div class="split-segment segment-retail" id="split-seg-retail" style="width: 25%;" title="Retailer Margin">
+                    <span>₹0.00</span>
+                  </div>
+                </div>
+
+                <div class="price-split-legend">
+                  <div class="legend-item"><span class="legend-color bg-cost"></span> Cost: <span id="legend-val-cost">₹0.00</span></div>
+                  <div class="legend-item"><span class="legend-color bg-profit"></span> Your Profit: <span id="legend-val-profit">₹0.00</span></div>
+                  <div class="legend-item"><span class="legend-color bg-dist"></span> Dist. Margin: <span id="legend-val-dist">₹0.00</span></div>
+                  <div class="legend-item"><span class="legend-color bg-retail"></span> Retailer Margin: <span id="legend-val-retail">₹0.00</span></div>
+                </div>
+
+                <hr class="card-divider">
+
+                <div class="margin-speedometer-box">
+                  <div class="speedometer-label">Manufacturer Profitability Health</div>
+                  <div class="speedometer-meter">
+                    <div class="speedometer-needle-pivot"></div>
+                    <div class="speedometer-needle" id="prof-speedometer-needle" style="transform: rotate(0deg);"></div>
+                  </div>
+                  <div class="speedometer-desc text-success" id="prof-speedometer-status">Healthy Margin</div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+        </section>
+
+
+        <!-- 5. MONTHLY PROFIT FORECAST -->
+        <section id="section-forecast" class="dashboard-section">
+          <div class="dashboard-grid">
+            
+            <!-- Inputs panel -->
+            <div class="chart-card">
+              <div class="chart-card-header">
+                <h3>Production & Forecasting Parameters</h3>
+              </div>
+              <div class="card-content-body">
+                <div class="form-group-block">
+                  <label for="forecast-daily-capacity">Daily Production Capacity (Bottles)</label>
+                  <input type="number" id="forecast-daily-capacity" class="form-control-input" min="0" value="12000">
+                </div>
+
+                <div class="form-group-block">
+                  <label for="forecast-daily-sales">Daily Actual Sales (Bottles)</label>
+                  <input type="number" id="forecast-daily-sales" class="form-control-input" min="0" value="10000">
+                  <span class="field-hint">Cannot exceed production capacity</span>
+                </div>
+
+                <div class="form-group-block">
+                  <label for="forecast-working-days">Working Days Per Month</label>
+                  <input type="number" id="forecast-working-days" class="form-control-input" min="1" max="31" value="26">
+                </div>
+
+                <div class="form-group-block">
+                  <label for="forecast-selling-price">Selling Price Per Bottle (Distributor Rate) (₹)</label>
+                  <input type="number" id="forecast-selling-price" class="form-control-input" min="0" step="0.05" value="9.50">
+                  <span class="field-hint">Synchronized with Profitability Calculator</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Projections Dashboard -->
+            <div class="chart-card">
+              <div class="chart-card-header">
+                <h3>Financial Projections summary</h3>
+              </div>
+              <div class="card-content-body">
+                <div class="forecast-financial-rows">
+                  
+                  <div class="forecast-row">
+                    <span class="label">Monthly Volume Sold:</span>
+                    <strong class="value" id="forecast-out-monthly-vol">2,60,000 bottles</strong>
+                  </div>
+
+                  <div class="forecast-row">
+                    <span class="label text-primary">Monthly Revenue:</span>
+                    <strong class="value text-primary" id="forecast-out-monthly-rev">₹0.00</strong>
+                  </div>
+
+                  <div class="forecast-row">
+                    <span class="label text-red">Monthly Production Cost:</span>
+                    <strong class="value text-red" id="forecast-out-monthly-cost">₹0.00</strong>
+                  </div>
+
+                  <div class="forecast-row highlight-profit-row">
+                    <span class="label text-success">Monthly Net Profit:</span>
+                    <strong class="value text-success" id="forecast-out-monthly-profit">₹0.00</strong>
+                  </div>
+
+                  <hr class="card-divider">
+
+                  <div class="forecast-row">
+                    <span class="label text-info">Annual Volume Sold:</span>
+                    <strong class="value text-info" id="forecast-out-annual-vol">31,20,000 bottles</strong>
+                  </div>
+
+                  <div class="forecast-row">
+                    <span class="label text-primary">Annual Revenue Forecast:</span>
+                    <strong class="value text-primary" id="forecast-out-annual-rev">₹0.00</strong>
+                  </div>
+
+                  <div class="forecast-row highlight-profit-row bg-primary-gradient">
+                    <span class="label text-white">Annual Profit Forecast:</span>
+                    <strong class="value text-white" id="forecast-out-annual-profit">₹0.00</strong>
+                  </div>
+
+                </div>
+              </div>
+            </div>
+
+            <!-- Projections Chart -->
+            <div class="chart-card card-span-2">
+              <div class="chart-card-header">
+                <h3>Forecast Projections Timeline</h3>
+                <div class="chart-actions">
+                  <select id="forecast-time-range-select" class="form-control-select">
+                    <option value="1">1 Month</option>
+                    <option value="3">3 Months</option>
+                    <option value="6">6 Months</option>
+                    <option value="12" selected>12 Months (1 Year)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="chart-container">
+                <canvas id="chart-forecast-projection"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+
+        <!-- 6. RAW MATERIAL TREND TRACKER -->
+        <section id="section-raw-trends" class="dashboard-section">
+          <div class="section-actions-bar">
+            <div class="stats-summary-bubble">
+              Monthly Inflation Logs Tracker
+            </div>
+            <button id="btn-add-trend" class="btn btn-primary">
+              <i class="fa-solid fa-plus"></i> Add Monthly Entry
+            </button>
+          </div>
+
+          <div class="dashboard-grid">
+            
+            <!-- Inflation Table -->
+            <div class="table-card card-span-2">
+              <div class="table-responsive">
+                <table class="data-table" id="table-trends">
+                  <thead>
+                    <tr>
+                      <th>Month</th>
+                      <th>PET Bottle (₹)</th>
+                      <th>Cap (₹)</th>
+                      <th>Label (₹)</th>
+                      <th>Shrink (₹)</th>
+                      <th>Carton (₹)</th>
+                      <th>Diesel (₹/L)</th>
+                      <th>Elec. (₹)</th>
+                      <th>Labour (₹)</th>
+                      <th style="text-align: center; width: 80px;">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbody-trends">
+                    <!-- Populated dynamically -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Material Inflation Charts -->
+            <div class="chart-card">
+              <div class="chart-card-header">
+                <h3>PET Preform & Diesel Cost Trends</h3>
+              </div>
+              <div class="chart-container">
+                <canvas id="chart-trend-pet-diesel"></canvas>
+              </div>
+            </div>
+
+            <div class="chart-card">
+              <div class="chart-card-header">
+                <h3>Packaging & Utilities Inflation</h3>
+              </div>
+              <div class="chart-container">
+                <canvas id="chart-trend-packaging-util"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+
+        <!-- 7. WHAT-IF SCENARIO SIMULATOR -->
+        <section id="section-what-if" class="dashboard-section">
+          <div class="dashboard-grid">
+            
+            <!-- Sliders Config panel -->
+            <div class="chart-card">
+              <div class="chart-card-header">
+                <h3>Adjust Simulation Variables</h3>
+                <button id="btn-reset-whatif" class="btn btn-secondary btn-small" title="Reset sliders to 0%">
+                  <i class="fa-solid fa-rotate-left"></i> Reset
+                </button>
+              </div>
+              <div class="card-content-body">
+                
+                <!-- Sliders for costs -->
+                <div class="slider-group-block">
+                  <div class="slider-header-label">
+                    <span>PET Bottle Cost</span>
+                    <strong id="whatif-pet-val">+0%</strong>
+                  </div>
+                  <input type="range" id="whatif-pet" min="-50" max="50" value="0" class="form-control-range slider-range-accent">
+                  <div class="slider-range-limits">
+                    <span>-50%</span>
+                    <span>Current: ₹1.20</span>
+                    <span>+50%</span>
+                  </div>
+                </div>
+
+                <div class="slider-group-block">
+                  <div class="slider-header-label">
+                    <span>Transportation Cost</span>
+                    <strong id="whatif-transport-val">+0%</strong>
+                  </div>
+                  <input type="range" id="whatif-transport" min="-50" max="50" value="0" class="form-control-range slider-range-accent">
+                  <div class="slider-range-limits">
+                    <span>-50%</span>
+                    <span>Current: ₹0.50</span>
+                    <span>+50%</span>
+                  </div>
+                </div>
+
+                <div class="slider-group-block">
+                  <div class="slider-header-label">
+                    <span>Labour Cost</span>
+                    <strong id="whatif-labour-val">+0%</strong>
+                  </div>
+                  <input type="range" id="whatif-labour" min="-50" max="50" value="0" class="form-control-range slider-range-accent">
+                  <div class="slider-range-limits">
+                    <span>-50%</span>
+                    <span>Current: ₹0.40</span>
+                    <span>+50%</span>
+                  </div>
+                </div>
+
+                <!-- Sliders for operation volume and selling prices -->
+                <div class="slider-group-block">
+                  <div class="slider-header-label">
+                    <span>Selling Price (Distributor)</span>
+                    <strong id="whatif-price-val">+0%</strong>
+                  </div>
+                  <input type="range" id="whatif-price" min="-50" max="50" value="0" class="form-control-range slider-range-accent">
+                  <div class="slider-range-limits">
+                    <span>-50%</span>
+                    <span>Current: ₹9.50</span>
+                    <span>+50%</span>
+                  </div>
+                </div>
+
+                <div class="slider-group-block">
+                  <div class="slider-header-label">
+                    <span>Production Volume</span>
+                    <strong id="whatif-prod-val">+0%</strong>
+                  </div>
+                  <input type="range" id="whatif-prod" min="-50" max="50" value="0" class="form-control-range slider-range-accent">
+                  <div class="slider-range-limits">
+                    <span>-50%</span>
+                    <span>Current: 12,000 / day</span>
+                    <span>+50%</span>
+                  </div>
+                </div>
+
+                <div class="slider-group-block">
+                  <div class="slider-header-label">
+                    <span>Sales Volume</span>
+                    <strong id="whatif-sales-val">+0%</strong>
+                  </div>
+                  <input type="range" id="whatif-sales" min="-50" max="50" value="0" class="form-control-range slider-range-accent">
+                  <div class="slider-range-limits">
+                    <span>-50%</span>
+                    <span>Current: 10,000 / day</span>
+                    <span>+50%</span>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- Comparison Analytics -->
+            <div class="chart-card">
+              <div class="chart-card-header">
+                <h3>Current vs Simulated Scenario</h3>
+              </div>
+              <div class="card-content-body">
+                
+                <!-- Side-by-side comparison tables -->
+                <div class="whatif-side-by-side-stats">
+                  <div class="stat-column">
+                    <span class="col-title">Current</span>
+                    <div class="metric">
+                      <span class="name">Cost/Bottle:</span>
+                      <strong id="whatif-cur-cost">₹0.00</strong>
+                    </div>
+                    <div class="metric">
+                      <span class="name">Monthly Rev:</span>
+                      <strong id="whatif-cur-rev">₹0.00</strong>
+                    </div>
+                    <div class="metric">
+                      <span class="name">Monthly Prof:</span>
+                      <strong id="whatif-cur-profit">₹0.00</strong>
+                    </div>
+                    <div class="metric">
+                      <span class="name">Net Margin:</span>
+                      <strong id="whatif-cur-margin">0.0%</strong>
+                    </div>
+                  </div>
+
+                  <div class="stat-column simulated-column">
+                    <span class="col-title text-primary">Simulated</span>
+                    <div class="metric">
+                      <span class="name">Cost/Bottle:</span>
+                      <strong id="whatif-sim-cost" class="text-primary">₹0.00</strong>
+                    </div>
+                    <div class="metric">
+                      <span class="name">Monthly Rev:</span>
+                      <strong id="whatif-sim-rev" class="text-primary">₹0.00</strong>
+                    </div>
+                    <div class="metric">
+                      <span class="name">Monthly Prof:</span>
+                      <strong id="whatif-sim-profit" class="text-primary">₹0.00</strong>
+                    </div>
+                    <div class="metric">
+                      <span class="name">Net Margin:</span>
+                      <strong id="whatif-sim-margin" class="text-primary">0.0%</strong>
+                    </div>
+                  </div>
+                </div>
+
+                <hr class="card-divider">
+
+                <div class="whatif-impact-pills">
+                  <div class="impact-pill" id="pill-cost-impact">
+                    <span>Cost Change</span>
+                    <strong id="whatif-cost-pct">0.0%</strong>
+                  </div>
+                  <div class="impact-pill" id="pill-rev-impact">
+                    <span>Revenue Change</span>
+                    <strong id="whatif-rev-pct">0.0%</strong>
+                  </div>
+                  <div class="impact-pill" id="pill-profit-impact">
+                    <span>Profit Change</span>
+                    <strong id="whatif-profit-pct">0.0%</strong>
+                  </div>
+                </div>
+
+                <!-- Simulation comparison chart -->
+                <div class="chart-container-dense" style="margin-top: 15px;">
+                  <canvas id="chart-whatif-comparison"></canvas>
+                </div>
+
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+
+        <!-- 9. REPORT CENTER -->
+        <section id="section-report-center" class="dashboard-section">
+          <div class="dashboard-grid">
+            
+            <!-- Selector panel -->
+            <div class="chart-card">
+              <div class="chart-card-header">
+                <h3>Select Report Configuration</h3>
+              </div>
+              <div class="card-content-body">
+                
+                <div class="form-group-block">
+                  <label>Include Sections in PDF/Print Report:</label>
+                  
+                  <label class="checkbox-container">
+                    <input type="checkbox" id="rep-check-summary" checked>
+                    <span class="checkmark"></span>
+                    <strong>Executive Business Summary</strong>
+                  </label>
+
+                  <label class="checkbox-container">
+                    <input type="checkbox" id="rep-check-costs" checked>
+                    <span class="checkmark"></span>
+                    <strong>Production Cost Analysis</strong>
+                  </label>
+
+                  <label class="checkbox-container">
+                    <input type="checkbox" id="rep-check-competitors" checked>
+                    <span class="checkmark"></span>
+                    <strong>Competitor Analysis & Market Pricing</strong>
+                  </label>
+
+                  <label class="checkbox-container">
+                    <input type="checkbox" id="rep-check-recommendations" checked>
+                    <span class="checkmark"></span>
+                    <strong>Price Recommendations Engine</strong>
+                  </label>
+
+                  <label class="checkbox-container">
+                    <input type="checkbox" id="rep-check-forecasts" checked>
+                    <span class="checkmark"></span>
+                    <strong>12-Month Projections & Profit Forecast</strong>
+                  </label>
+                </div>
+
+                <hr class="card-divider">
+
+                <div class="report-action-buttons">
+                  <button id="btn-report-excel" class="btn btn-success btn-large btn-block">
+                    <i class="fa-solid fa-file-excel"></i> Export Consolidated Excel (.xlsx)
+                  </button>
+                  <button id="btn-report-print" class="btn btn-primary btn-large btn-block">
+                    <i class="fa-solid fa-print"></i> Print Executive Report / Save PDF
+                  </button>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- Live Print Preview -->
+            <div class="chart-card card-span-2 scrollable-report-preview">
+              <div class="chart-card-header">
+                <h3>Live Executive Report Preview</h3>
+                <span class="badge badge-secondary">Ready to Print/Export</span>
+              </div>
+              
+              <!-- Printable Layout starts here -->
+              <div class="report-preview-document" id="report-print-area">
+                
+                <div class="report-print-header">
+                  <div class="report-logo">
+                    <i class="fa-solid fa-droplet"></i>
+                    <h2>AquaProfit Business Analytics Report</h2>
+                  </div>
+                  <div class="report-metadata">
+                    <div><strong>Date Generated:</strong> <span class="rep-meta-date">June 2026</span></div>
+                    <div><strong>Subject:</strong> 1-Litre Packaged Water Plant Projections</div>
+                  </div>
+                </div>
+
+                <hr class="report-divider-double">
+
+                <!-- REPORT SECTION A: SUMMARY -->
+                <div class="report-print-section" id="rep-sec-summary">
+                  <h3 class="section-title">I. Executive Business Summary</h3>
+                  <p class="section-text">
+                    This executive report provides cost and pricing metrics for the 1-Litre Packaged Drinking Water manufacturing operations. Projections are based on current raw material pricing, competitor surveys, and factory operating volumes.
+                  </p>
+                  <div class="report-kpi-summary-row">
+                    <div class="kpi-cell">
+                      <span>Production Cost</span>
+                      <strong id="rep-sum-cost">₹0.00</strong>
+                    </div>
+                    <div class="kpi-cell">
+                      <span>Distributor Price</span>
+                      <strong id="rep-sum-price">₹0.00</strong>
+                    </div>
+                    <div class="kpi-cell">
+                      <span>Unit Profit</span>
+                      <strong id="rep-sum-profit">₹0.00</strong>
+                    </div>
+                    <div class="kpi-cell">
+                      <span>Net Margin</span>
+                      <strong id="rep-sum-margin">0%</strong>
+                    </div>
+                    <div class="kpi-cell">
+                      <span>Annual Profit (Est.)</span>
+                      <strong id="rep-sum-annual">₹0.00</strong>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- REPORT SECTION B: COSTS -->
+                <div class="report-print-section" id="rep-sec-costs">
+                  <h3 class="section-title">II. Production Cost Analysis</h3>
+                  <p class="section-text">
+                    The total production cost per bottle aggregates to <strong id="rep-cost-per-bottle-txt">₹0.00</strong>. The table below lists all active direct and indirect factory expenses:
+                  </p>
+                  <table class="report-table">
+                    <thead>
+                      <tr>
+                        <th>Cost Head</th>
+                        <th style="text-align: right;">Amount (₹)</th>
+                        <th>Unit Type</th>
+                        <th>Notes / Details</th>
+                      </tr>
+                    </thead>
+                    <tbody id="rep-tbody-costs">
+                      <!-- Populated dynamically -->
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- REPORT SECTION C: COMPETITORS -->
+                <div class="report-print-section" id="rep-sec-competitors">
+                  <h3 class="section-title">III. Competitor Analysis & Market Pricing</h3>
+                  <p class="section-text">
+                    A benchmark of major packaged water brands yields an average competitor distributor price of <strong id="rep-market-avg-txt">₹0.00</strong>. Market pricing structure is detailed below:
+                  </p>
+                  <table class="report-table">
+                    <thead>
+                      <tr>
+                        <th>Brand Name</th>
+                        <th style="text-align: right;">Distributor Price (₹)</th>
+                        <th style="text-align: right;">Wholesale Price (₹)</th>
+                        <th style="text-align: right;">Retail Price (₹)</th>
+                        <th style="text-align: right;">MRP (₹)</th>
+                        <th>Market Segment</th>
+                      </tr>
+                    </thead>
+                    <tbody id="rep-tbody-competitors">
+                      <!-- Populated dynamically -->
+                    </tbody>
+                  </table>
+                  <p class="section-text-small" id="rep-market-position-desc">
+                    Your distributor price is currently positioned at competitive/premium levels.
+                  </p>
+                </div>
+
+                <!-- REPORT SECTION D: RECOMMENDATIONS -->
+                <div class="report-print-section" id="rep-sec-recommendations">
+                  <h3 class="section-title">IV. Price Recommendation Engine</h3>
+                  <p class="section-text">
+                    Based on target profit margins and competitor averages, the pricing recommendation engine proposes the following selling price benchmarks for the 1-Litre bottle product line:
+                  </p>
+                  <table class="report-table">
+                    <thead>
+                      <tr>
+                        <th>Pricing Tier</th>
+                        <th style="text-align: right;">Unit Price (₹)</th>
+                        <th style="text-align: right;">Unit Profit (₹)</th>
+                        <th style="text-align: right;">Margin %</th>
+                        <th>Pricing Assessment</th>
+                      </tr>
+                    </thead>
+                    <tbody id="rep-tbody-recommendations">
+                      <!-- Populated dynamically -->
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- REPORT SECTION E: FORECASTS -->
+                <div class="report-print-section" id="rep-sec-forecasts">
+                  <h3 class="section-title">V. 12-Month Projections & Profit Forecast</h3>
+                  <p class="section-text">
+                    Assuming standard monthly operating days and daily sales throughput, the projected annual profits accumulate to <strong id="rep-forecast-annual-profit-txt">₹0.00</strong>. Monthly projections timeline:
+                  </p>
+                  <table class="report-table">
+                    <thead>
+                      <tr>
+                        <th>Month Period</th>
+                        <th style="text-align: right;">Sales Volume (Qty)</th>
+                        <th style="text-align: right;">Revenue Forecast (₹)</th>
+                        <th style="text-align: right;">Cost Forecast (₹)</th>
+                        <th style="text-align: right;">Projected Profit (₹)</th>
+                      </tr>
+                    </thead>
+                    <tbody id="rep-tbody-forecasts">
+                      <!-- Populated dynamically -->
+                    </tbody>
+                  </table>
+                </div>
+
+                <hr class="report-divider">
+                <div class="report-print-footer">
+                  <p>AquaProfit Tracker Business Analytics &copy; 2026. Confidential Report.</p>
+                </div>
+
+              </div>
+              <!-- Printable Layout ends here -->
+
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+  </div>
+
+  <!-- Modal Dialogs -->
+  
+  <!-- Add Cost Component Modal -->
+  <div class="modal" id="modal-add-cost">
+    <div class="modal-content glass">
+      <div class="modal-header">
+        <h3>Add Cost Component</h3>
+        <button class="modal-close-btn" id="modal-add-cost-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="form-add-cost">
+          <div class="form-group-block">
+            <label for="new-cost-name">Component Name</label>
+            <input type="text" id="new-cost-name" class="form-control-input" required placeholder="e.g. Loading Wages, Diesel Fuel">
+          </div>
+          <div class="form-group-block">
+            <label for="new-cost-amount">Amount per Bottle (₹)</label>
+            <input type="number" id="new-cost-amount" class="form-control-input" min="0" step="0.0001" required placeholder="e.g. 0.15">
+          </div>
+          <div class="form-group-block">
+            <label for="new-cost-unit">Unit Reference</label>
+            <input type="text" id="new-cost-unit" class="form-control-input" value="per bottle" placeholder="e.g. per bottle, per carton">
+          </div>
+          <div class="form-group-block">
+            <label for="new-cost-notes">Notes / Explanation</label>
+            <input type="text" id="new-cost-notes" class="form-control-input" placeholder="e.g. Loading labor rate per crate of 12">
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" style="margin-top: 15px;">Add Component</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Competitor Modal -->
+  <div class="modal" id="modal-add-competitor">
+    <div class="modal-content glass">
+      <div class="modal-header">
+        <h3>Add Competitor Brand</h3>
+        <button class="modal-close-btn" id="modal-add-comp-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="form-add-competitor">
+          <div class="form-group-block">
+            <label for="new-comp-brand">Brand Name</label>
+            <input type="text" id="new-comp-brand" class="form-control-input" required placeholder="e.g. Local Spring">
+          </div>
+          <div class="form-group-block">
+            <label for="new-comp-distributor">Distributor Selling Price (₹)</label>
+            <input type="number" id="new-comp-distributor" class="form-control-input" min="0" step="0.01" required placeholder="e.g. 9.00">
+          </div>
+          <div class="form-group-block">
+            <label for="new-comp-wholesale">Wholesale Price (₹)</label>
+            <input type="number" id="new-comp-wholesale" class="form-control-input" min="0" step="0.01" required placeholder="e.g. 11.50">
+          </div>
+          <div class="form-group-block">
+            <label for="new-comp-retail">Retail Selling Price (₹)</label>
+            <input type="number" id="new-comp-retail" class="form-control-input" min="0" step="0.01" required placeholder="e.g. 15.00">
+          </div>
+          <div class="form-group-block">
+            <label for="new-comp-mrp">MRP (₹)</label>
+            <input type="number" id="new-comp-mrp" class="form-control-input" min="0" step="0.01" required placeholder="e.g. 20.00">
+          </div>
+          <div class="form-group-block">
+            <label for="new-comp-region">Region</label>
+            <input type="text" id="new-comp-region" class="form-control-input" value="Regional" placeholder="e.g. Local District, State Level">
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" style="margin-top: 15px;">Add Competitor</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Trend Modal -->
+  <div class="modal" id="modal-add-trend">
+    <div class="modal-content glass">
+      <div class="modal-header">
+        <h3>Add Monthly Raw Material Prices Log</h3>
+        <button class="modal-close-btn" id="modal-add-trend-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="form-add-trend">
+          <div class="form-group-block">
+            <label for="new-trend-month">Month Period</label>
+            <input type="month" id="new-trend-month" class="form-control-input" required value="2026-07">
+          </div>
+          <div class="form-group-block">
+            <label for="new-trend-pet">PET Bottle Preform Price (₹)</label>
+            <input type="number" id="new-trend-pet" class="form-control-input" min="0" step="0.01" required placeholder="e.g. 1.25">
+          </div>
+          <div class="form-group-block">
+            <label for="new-trend-cap">Bottle Cap Price (₹)</label>
+            <input type="number" id="new-trend-cap" class="form-control-input" min="0" step="0.01" required placeholder="e.g. 0.25">
+          </div>
+          <div class="form-group-block">
+            <label for="new-trend-label">Label Price (₹)</label>
+            <input type="number" id="new-trend-label" class="form-control-input" min="0" step="0.01" required placeholder="e.g. 0.15">
+          </div>
+          <div class="form-group-block">
+            <label for="new-trend-shrink">Shrink Film Price (₹)</label>
+            <input type="number" id="new-trend-shrink" class="form-control-input" min="0" step="0.01" required placeholder="e.g. 0.10">
+          </div>
+          <div class="form-group-block">
+            <label for="new-trend-carton">Carton Box Price (₹)</label>
+            <input type="number" id="new-trend-carton" class="form-control-input" min="0" step="0.01" required placeholder="e.g. 0.35">
+          </div>
+          <div class="form-group-block">
+            <label for="new-trend-diesel">Diesel Fuel Price (₹/Litre)</label>
+            <input type="number" id="new-trend-diesel" class="form-control-input" min="0" step="0.01" required placeholder="e.g. 95.50">
+          </div>
+          <div class="form-group-block">
+            <label for="new-trend-electricity">Industrial Electricity Unit Price (₹)</label>
+            <input type="number" id="new-trend-electricity" class="form-control-input" min="0" step="0.01" required placeholder="e.g. 0.18">
+          </div>
+          <div class="form-group-block">
+            <label for="new-trend-labour">Labour Cost Contribution (₹)</label>
+            <input type="number" id="new-trend-labour" class="form-control-input" min="0" step="0.01" required placeholder="e.g. 0.42">
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" style="margin-top: 15px;">Save Monthly Entry</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Scripts -->
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
